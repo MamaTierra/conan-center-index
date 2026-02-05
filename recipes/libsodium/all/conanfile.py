@@ -6,6 +6,7 @@ from conan.tools.files import apply_conandata_patches, copy, export_conandata_pa
 from conan.tools.gnu import Autotools, AutotoolsToolchain
 from conan.tools.layout import basic_layout
 from conan.tools.microsoft import is_msvc, is_msvc_static_runtime, MSBuild, MSBuildToolchain
+from conan.tools.build import cross_building
 import os
 
 required_conan_version = ">=1.54.0"
@@ -96,6 +97,10 @@ class LibsodiumConan(ConanFile):
                 tc.configure_args.append("--without-pthreads")
                 tc.configure_args.append("--disable-ssp")
                 tc.configure_args.append("--disable-asm")
+
+            if cross_building(self) and "arm" in self.settings.arch and self.settings.os == "Linux":
+                tc.configure_args.append("--host=arm-linux")
+
             tc.generate()
 
     @property
